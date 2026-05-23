@@ -13,6 +13,48 @@ type Event = {
   time: string;
 };
 
+const EVENT_TIME_ZONE = "America/Chicago";
+
+function getTimeZoneOffset(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+
+  const asUTC = Date.UTC(
+    Number(map.year),
+    Number(map.month) - 1,
+    Number(map.day),
+    Number(map.hour),
+    Number(map.minute),
+    Number(map.second)
+  );
+
+  return asUTC - date.getTime();
+}
+
+function zonedTimeToUtc(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  timeZone: string
+) {
+  const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  const offset = getTimeZoneOffset(utcGuess, timeZone);
+
+  return new Date(utcGuess.getTime() - offset);
+}
+
 function Countdown({ nextEvent }: { nextEvent?: Event }) {
   const [timeLeft, setTimeLeft] = useState({
     days: "00",
@@ -25,7 +67,18 @@ function Countdown({ nextEvent }: { nextEvent?: Event }) {
     if (!nextEvent?.date) return;
 
     const interval = setInterval(() => {
-      const target = new Date(nextEvent.date).getTime();
+      // const target = new Date(nextEvent.date).getTime();
+      const eventDate = new Date(nextEvent.date);
+      const targetDate = zonedTimeToUtc(
+        eventDate.getUTCFullYear(),
+        eventDate.getUTCMonth() + 1,
+        eventDate.getUTCDate() + 1,
+        0,
+        0,
+        EVENT_TIME_ZONE
+      );
+
+      const target = targetDate.getTime();
       const now = new Date().getTime();
       const diff = target - now;
 

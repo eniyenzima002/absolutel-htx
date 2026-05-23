@@ -15,6 +15,14 @@ export function EventForm() {
     const form = e.currentTarget;
     const formData = new FormData(form);
 
+    const image = formData.get("image");
+
+    if (!image) {
+      alert("Please upload an event image");
+      setLoading(false);
+      return;
+    }
+
     const payload = {
       title: formData.get("title"),
       date: formData.get("date"),
@@ -23,17 +31,9 @@ export function EventForm() {
       cta: formData.get("cta"),
       description: formData.get("description"),
       artist: formData.get("artist"),
-      image: formData.get("image"),
+      image,
       ticketUrl: formData.get("ticketUrl"),
     };
-
-    const image = formData.get("image");
-
-    if (!image) {
-      alert("Please upload an event image");
-      setLoading(false);
-      return;
-    }
 
     const res = await fetch("/api/events", {
       method: "POST",
@@ -46,22 +46,22 @@ export function EventForm() {
     setLoading(false);
 
     if (res.ok) {
-      router.push("/upcoming-shows"); // 👈 redirect here
+      form.reset();
       router.refresh();
-
     }
-
   }
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-5">
       <input name="title" placeholder="Event title" className="admin-input" required />
-      <input type="date" name="date" placeholder="Date e.g. Thursday, May 21st" className="admin-input" required />
+      <input type="date" name="date" className="admin-input" required />
       <input name="time" placeholder="Time e.g. 7:00 PM" className="admin-input" required />
       <input name="price" placeholder="Price e.g. Free / $10" className="admin-input" required />
       <input name="cta" placeholder="Button text e.g. RSVP / Get Tickets" className="admin-input" required />
       <input name="artist" placeholder="Artist / Host name" className="admin-input" />
+
       <ImageUpload name="image" label="Event Image" />
+
       <input name="ticketUrl" placeholder="Ticket Tailor link" className="admin-input" required />
 
       <textarea
@@ -81,3 +81,6 @@ export function EventForm() {
     </form>
   );
 }
+
+
+

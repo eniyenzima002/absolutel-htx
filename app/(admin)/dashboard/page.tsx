@@ -3,6 +3,46 @@ import { verifyAdmin } from "@/lib/auth";
 import { EventForm } from "@/components/admin/EventForm";
 import { ArtistForm } from "@/components/admin/ArtistForm";
 import { LogoutButton } from "@/components/admin/LogoutButton";
+import { ManageEvents } from "@/components/admin/ManageEvents";
+import { ManageArtists } from "@/components/admin/ManageArtists";
+
+type Event = {
+  _id: string;
+  title: string;
+  date: string;
+  time: string;
+  price: string;
+  cta: string;
+  description: string;
+  artist?: string;
+  image: string;
+  ticketUrl: string;
+};
+
+type Artist = {
+  _id: string;
+  name: string;
+  bio: string;
+  image: string;
+};
+
+async function getEvents(): Promise<Event[]> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/events`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) return [];
+  return res.json();
+}
+
+async function getArtists(): Promise<Artist[]> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/artists`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) return [];
+  return res.json();
+}
 
 export default async function AdminDashboardPage() {
   const admin = await verifyAdmin();
@@ -10,6 +50,8 @@ export default async function AdminDashboardPage() {
   if (!admin) {
     redirect("/login");
   }
+
+  const [events, artists] = await Promise.all([getEvents(), getArtists()]);
 
   return (
     <main className="min-h-screen bg-black px-4 py-10 text-white">
@@ -57,10 +99,14 @@ export default async function AdminDashboardPage() {
             <ArtistForm />
           </section>
         </div>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-2">
+          <ManageEvents events={events} />
+          <ManageArtists artists={artists} />
+        </div>
       </section>
     </main>
   );
 }
-
 
 

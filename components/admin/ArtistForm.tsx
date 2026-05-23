@@ -15,13 +15,6 @@ export function ArtistForm() {
     const form = e.currentTarget;
     const formData = new FormData(form);
 
-    const payload = {
-      name: formData.get("name"),
-      genre: formData.get("genre"),
-      bio: formData.get("bio"),
-      image: formData.get("image"),
-    };
-
     const image = formData.get("image");
 
     if (!image) {
@@ -29,6 +22,12 @@ export function ArtistForm() {
       setLoading(false);
       return;
     }
+
+    const payload = {
+      name: formData.get("name"),
+      bio: formData.get("bio"),
+      image,
+    };
 
     const res = await fetch("/api/artists", {
       method: "POST",
@@ -41,23 +40,25 @@ export function ArtistForm() {
     setLoading(false);
 
     if (res.ok) {
-      router.push("/artists");   // 👈 redirect here
+      form.reset();
       router.refresh();
-
     }
-
   }
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-5">
-      <input name="name" placeholder="Artist name" className="admin-input" required />
-      <input name="genre" placeholder="Genre e.g. R&B / Poetry / Comedy" className="admin-input" required />
+      <input
+        name="name"
+        placeholder="Artist name"
+        className="admin-input"
+        required
+      />
+
       <ImageUpload name="image" label="Artist Image" />
-      {/* <input name="image" placeholder="Image URL" className="admin-input" required /> */}
 
       <textarea
         name="bio"
-        placeholder="Short artist bio"
+        placeholder="Artist bio"
         rows={5}
         className="admin-input resize-none"
         required
@@ -72,3 +73,4 @@ export function ArtistForm() {
     </form>
   );
 }
+
