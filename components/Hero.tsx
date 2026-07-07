@@ -146,6 +146,30 @@ function Countdown({ nextEvent }: { nextEvent?: Event }) {
 }
 
 export function Hero({ nextEvent }: { nextEvent?: Event }) {
+
+  async function handleEmailSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const res = await fetch("/api/subscribers", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: formData.get("email"),
+      }),
+    });
+
+    if (res.ok) {
+      form.reset();
+      alert("You’ve been added on the list!");
+    } else {
+      alert("Something went wrong. Please try again.");
+    }
+  }
   return (
     <section id="home" className="relative min-h-screen overflow-hidden">
       <div className="fixed inset-0 -z-10 bg-[url('/bg-cat.png')] bg-cover bg-center" />
@@ -165,13 +189,23 @@ export function Hero({ nextEvent }: { nextEvent?: Event }) {
 
           <Countdown nextEvent={nextEvent} />
 
-          <form className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row">
+          <form
+            onSubmit={handleEmailSubmit}
+            className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row"
+          >
             <input
+              name="email"
               type="email"
+              required
               placeholder="Join our email list"
               className="w-full rounded-full border border-white/10 bg-black/50 px-5 py-3 text-white outline-none placeholder:text-white/40 focus:border-amber-300"
             />
-            <button type="button" className="text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus:ring-4 focus:outline-none focus:ring-purple-200 dark:focus:ring-purple-800 font-medium rounded-base text-sm px-4 py-2.5 text-center leading-5 rounded-full">Join</button>
+            <button
+              type="submit"
+              className="text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus:ring-4 focus:outline-none focus:ring-purple-200 dark:focus:ring-purple-800 font-medium rounded-base text-sm px-4 py-2.5 text-center leading-5 rounded-full"
+            >
+              Join
+            </button>
           </form>
         </motion.div>
       </div>

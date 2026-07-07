@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 export function ContactSection() {
   const router = useRouter();
 
+/*
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -35,7 +36,33 @@ export function ContactSection() {
       alert("Something went wrong. Please try again.");
     }
   }
+*/
+  
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
 
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: formData.get("name"),
+        email: formData.get("email"),
+        message: formData.get("message"),
+      }),
+    });
+
+    if (res.ok) {
+      form.reset();
+      router.push("/thank-you");
+    } else {
+      alert("Something went wrong. Please try again.");
+    }
+  }
   return (
     <motion.section
       id="contact"

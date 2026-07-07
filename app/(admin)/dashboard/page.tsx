@@ -1,3 +1,6 @@
+
+// Here is - app/(admin)/dashboard/page.tsx for inspection
+
 import { redirect } from "next/navigation";
 import { verifyAdmin } from "@/lib/auth";
 import { EventForm } from "@/components/admin/EventForm";
@@ -5,6 +8,9 @@ import { ArtistForm } from "@/components/admin/ArtistForm";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { ManageEvents } from "@/components/admin/ManageEvents";
 import { ManageArtists } from "@/components/admin/ManageArtists";
+import { ManageSubscribers } from "@/components/admin/ManageSubscribers";
+import { connectDB } from "@/lib/mongodb";
+import { Subscriber } from "@/models/Subscriber";
 
 type Event = {
   _id: string;
@@ -25,6 +31,22 @@ type Artist = {
   bio: string;
   image: string;
 };
+
+type Subscriber = {
+  _id: string;
+  email: string;
+  createdAt: string;
+};
+
+async function getSubscribers(): Promise<Subscriber[]> {
+  await connectDB();
+
+  const subscribers = await Subscriber.find()
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return JSON.parse(JSON.stringify(subscribers));
+}
 
 async function getEvents(): Promise<Event[]> {
   const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/events`, {
@@ -51,7 +73,11 @@ export default async function AdminDashboardPage() {
     redirect("/login");
   }
 
-  const [events, artists] = await Promise.all([getEvents(), getArtists()]);
+  const [events, artists, subscribers] = await Promise.all([
+    getEvents(),
+    getArtists(),
+    getSubscribers(),
+  ]);
 
   return (
     <main className="min-h-screen bg-black px-4 py-10 text-white">
@@ -100,6 +126,9 @@ export default async function AdminDashboardPage() {
           </section>
         </div>
 
+        <div className="mt-10">
+          <ManageSubscribers subscribers={subscribers} />
+        </div>
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
           <ManageEvents events={events} />
           <ManageArtists artists={artists} />
