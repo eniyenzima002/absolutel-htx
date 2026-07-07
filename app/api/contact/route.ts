@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(req: Request) {
   try {
+    const apiKey = process.env.RESEND_API_KEY;
+
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Missing Resend API key" },
+        { status: 500 }
+      );
+    }
+
+    const resend = new Resend(apiKey);
+
     const { name, email, message } = await req.json();
 
     if (!name || !email || !message) {
@@ -15,7 +24,7 @@ export async function POST(req: Request) {
     }
 
     await resend.emails.send({
-      from: "Absolutely HTX <hello@absolutelyhtx.com>",
+      from: "Absolutely HTX <onboarding@resend.dev>",
       to: process.env.ADMIN_EMAIL!,
       subject: `New website message from ${name}`,
       replyTo: email,
@@ -31,12 +40,11 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "Email failed to send" },
       { status: 500 }
     );
   }
 }
-
 
