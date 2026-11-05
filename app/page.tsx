@@ -46,7 +46,7 @@ export default async function HomePage() {
 
   return (
     <main>
-      <Hero nextEvent={nextEvent} />
+      <Hero nextEvent={nextEvent} events={events} />
       <HomeSections events={events} artists={artists} />
     </main>
   );

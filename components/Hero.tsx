@@ -24,7 +24,7 @@ function getTimeZoneOffset(date: Date, timeZone: string) {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   }).formatToParts(date);
 
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
@@ -50,69 +50,58 @@ function zonedTimeToUtc(
   timeZone: string
 ) {
   const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute));
-  const offset = getTimeZoneOffset(utcGuess, timeZone);
-
-  return new Date(utcGuess.getTime() - offset);
+  let target = utcGuess;
+  for (let i = 0; i < 3; i++) {
+    target = new Date(utcGuess.getTime() - getTimeZoneOffset(target, timeZone));
+  }
+  return target;
 }
 
-function Countdown({ nextEvent }: { nextEvent?: Event }) {
-  const [timeLeft, setTimeLeft] = useState({
-    days: "00",
-    hours: "00",
-    minutes: "00",
-    seconds: "00",
-  });
+function eventExpiration(event: Event) {
+  const date = new Date(event.date);
+  return zonedTimeToUtc(
+    date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate() + 1,
+    0, 0, EVENT_TIME_ZONE
+  ).getTime();
+}
 
+function Countdown({ nextEvent, events = [] }: { nextEvent?: Event; events?: Event[] }) {
+  // Start with the server-selected event to keep the initial render consistent.
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    if (!nextEvent?.date) return;
-
-    const interval = setInterval(() => {
-      // const target = new Date(nextEvent.date).getTime();
-      const eventDate = new Date(nextEvent.date);
-      const targetDate = zonedTimeToUtc(
-        eventDate.getUTCFullYear(),
-        eventDate.getUTCMonth() + 1,
-        eventDate.getUTCDate() + 1,
-        0,
-        0,
-        EVENT_TIME_ZONE
-      );
-
-      const target = targetDate.getTime();
-      const now = new Date().getTime();
-      const diff = target - now;
-
-      if (diff <= 0) {
-        setTimeLeft({
-          days: "00",
-          hours: "00",
-          minutes: "00",
-          seconds: "00",
-        });
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      setTimeLeft({
-        days: String(days).padStart(2, "0"),
-        hours: String(hours).padStart(2, "0"),
-        minutes: String(minutes).padStart(2, "0"),
-        seconds: String(seconds).padStart(2, "0"),
-      });
-    }, 1000);
-
+    const update = () => setNow(Date.now());
+    update();
+    const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [nextEvent]);
+  }, []);
 
-  if (!nextEvent) return null;
+  const upcoming = now === null ? nextEvent : [nextEvent, ...events]
+    .filter((event): event is Event => !!event && eventExpiration(event) > now)
+    .sort((a, b) => eventExpiration(a) - eventExpiration(b))[0];
+  const diff = upcoming && now !== null ? Math.max(0, eventExpiration(upcoming) - now) : 0;
+  const timeLeft = {
+    days: String(Math.floor(diff / 86400000)).padStart(2, "0"),
+    hours: String(Math.floor(diff / 3600000) % 24).padStart(2, "0"),
+    minutes: String(Math.floor(diff / 60000) % 60).padStart(2, "0"),
+    seconds: String(Math.floor(diff / 1000) % 60).padStart(2, "0"),
+  };
+
+  if (!upcoming) return (
+    <motion.p
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.6 }}
+      className="mx-auto max-w-3xl rounded-3xl bg-black/50 px-4 py-4 text-sm sm:text-xl font-bold tracking-[0.15em] uppercase"
+    >
+      <span className="bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent">
+        THERE ARE CURRENTLY NO UPCOMING SHOWS. JOIN OUR MAILING LIST TO STAY UPDATED
+      </span>
+    </motion.p>
+  );
 
   const Box = ({ value, label }: { value: string; label: string }) => (
     <div className="flex flex-col items-center">
-      <div className="min-w-[70px] rounded-2xl border border-white/10 bg-black/70 px-4 py-3 shadow-2xl backdrop-blur-md sm:min-w-[82px] sm:px-5 sm:py-4">
+      <div className="min-w-[48px] rounded-2xl border border-white/10 bg-black/70 px-2 py-2 shadow-2xl backdrop-blur-md sm:min-w-[82px] sm:px-5 sm:py-4">
         <span className="text-xl sm:text-4xl font-bold uppercase bg-gradient-to-r from-lime-700 via-purple-400 to-amber-700 bg-clip-text text-transparent">
           {value}
         </span>
@@ -124,12 +113,12 @@ function Countdown({ nextEvent }: { nextEvent?: Event }) {
   );
 
   return (
-    <div className="mt-8 flex flex-col items-center justify-center bg-black/50 px-1 py-3 rounded-3xl">
-      <p className="sm:text-2xl font-bold tracking-[0.15em] uppercase bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent mb-4 ">
+    <div className="flex flex-col items-center justify-center bg-black/50 px-1 py-3 rounded-3xl">
+      <p className="text-sm sm:text-2xl font-bold tracking-[0.15em] uppercase bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent mb-4 ">
         Next Show is happening in
       </p>
 
-      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-4">
+      <div className="flex items-center justify-center gap-1 sm:gap-4">
         <Box value={timeLeft.days} label="DD" />
         <span className="text-2xl font-black text-white/40 sm:text-3xl">|</span>
 
@@ -145,7 +134,7 @@ function Countdown({ nextEvent }: { nextEvent?: Event }) {
   );
 }
 
-export function Hero({ nextEvent }: { nextEvent?: Event }) {
+export function Hero({ nextEvent, events }: { nextEvent?: Event; events?: Event[] }) {
 
   async function handleEmailSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -171,34 +160,34 @@ export function Hero({ nextEvent }: { nextEvent?: Event }) {
     }
   }
   return (
-    <section id="home" className="relative min-h-screen overflow-hidden">
+    <section id="home" className="relative min-h-[100dvh]">
       <div className="fixed inset-0 -z-10 bg-[url('/bg-cat.png')] bg-cover bg-center" />
       <div className="fixed inset-0 -z-10 bg-black/50" />
       <div className="fixed inset-0 -z-10 bg-gradient-to-b from-transparent via-transparent to-black/70" />
 
-      <div className="container-shell relative flex min-h-screen items-center justify-center pt-28 pb-24 text-center sm:pt-36">
+      <div className="container-shell relative flex min-h-[100dvh] items-center justify-center pt-[max(88px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] text-center">
         <motion.div
-          className="max-w-3xl"
+          className="w-full max-w-3xl flex flex-col items-center gap-[clamp(12px,3dvh,32px)]"
           initial={{ opacity: 0, y: 24, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.9, ease: "easeOut", delay: 0.2 }}
         >
-          <div className="text-5xl font-black leading-[0.95] text-butter drop-shadow-[0_6px_0_rgba(90,58,56,0.35)] sm:text-7xl lg:text-7xl pt-14">
+          <div className="w-[min(100%,68dvh,768px)] shrink-0 text-butter drop-shadow-[0_6px_0_rgba(90,58,56,0.35)]">
             <Logo />
           </div>
 
-          <Countdown nextEvent={nextEvent} />
+          <Countdown nextEvent={nextEvent} events={events} />
 
           <form
             onSubmit={handleEmailSubmit}
-            className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row"
+            className="mx-auto flex w-full max-w-md gap-3"
           >
             <input
               name="email"
               type="email"
               required
               placeholder="Join our email list"
-              className="w-full rounded-full border border-white/10 bg-black/50 px-5 py-3 text-white outline-none placeholder:text-white/40 focus:border-amber-300"
+              className="w-full min-w-0 rounded-full border border-white/10 bg-black/50 px-5 py-3 text-white outline-none placeholder:text-white/40 focus:border-amber-300"
             />
             <button
               type="submit"
