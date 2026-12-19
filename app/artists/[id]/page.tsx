@@ -58,7 +58,7 @@ export default async function ArtistDetailsPage({
               {artist.genre}
             </p> */}
 
-            <h1 className="mt-4 text-5xl font-black bg-gradient-to-r from-red-400 via-teal-400 to-pink-500 bg-clip-text text-transparent">
+            <h1 className="mt-4 text-5xl font-black text-butter/70">
               {artist.name}
             </h1>
 

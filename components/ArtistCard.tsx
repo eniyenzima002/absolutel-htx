@@ -52,7 +52,7 @@ export function ArtistCard({
       </motion.div>
 
       <motion.h3
-        className="mt-5 text-2xl font-black bg-gradient-to-r from-red-500 to-teal-500 bg-clip-text text-transparent"
+        className="mt-5 text-2xl font-black text-butter/70"
         initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
@@ -75,7 +75,7 @@ export function ArtistCard({
         <button
           type="button"
           onClick={() => onReadMore?.(artist)}
-          className="mt-2 inline-block text-sm font-bold text-amber-300 hover:text-rose"
+          className="mt-2 inline-block text-sm font-bold text-butter/70 hover:text-butter"
         >
           Read more...
         </button>

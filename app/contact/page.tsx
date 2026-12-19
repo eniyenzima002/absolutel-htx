@@ -95,7 +95,7 @@ export default function ContactPage() {
             <div className="sm:col-span-2">
               <button
                 type="submit"
-                className="pill-btn bg-cocoa text-butter hover:bg-plum"
+                className="pill-btn public-accent-button"
               >
                 Send Message
               </button>

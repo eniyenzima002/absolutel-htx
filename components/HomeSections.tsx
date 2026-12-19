@@ -6,6 +6,7 @@ import { EventCard } from "@/components/EventCard";
 import { ArtistCard } from "@/components/ArtistCard";
 import { ContactSection } from "@/components/ContactSection";
 import Image from "next/image";
+import { ARTIST_SUBMISSION_URL } from "@/lib/data";
 
 type Event = {
   _id: string;
@@ -62,7 +63,7 @@ export function HomeSections({
         transition={{ duration: 0.7, ease: "easeOut" }}
       >
         <div className="container-shell">
-          <h1 className="section-heading uppercase bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent">
+          <h1 className="section-heading uppercase">
             Upcoming Shows
           </h1>
 
@@ -86,7 +87,7 @@ export function HomeSections({
               {visibleEvents < events.length && (
                 <button
                   onClick={() => setVisibleEvents((prev) => prev + 3)}
-                  type="button" className="text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-base text-sm px-12 py-3 text-center leading-5 rounded-full mt-7"
+                  type="button" className="public-accent-button font-medium rounded-base text-sm px-12 py-3 text-center leading-5 rounded-full mt-7"
                 >
                   See More
                 </button>
@@ -105,7 +106,7 @@ export function HomeSections({
         transition={{ duration: 0.7, ease: "easeOut" }}
       >
         <div className="container-shell">
-          <p className="section-heading uppercase bg-gradient-to-r from-red-400 via-teal-400 to-pink-600 bg-clip-text text-transparent">
+          <p className="section-heading uppercase">
             Featured Artists
           </p>
 
@@ -130,16 +131,29 @@ export function HomeSections({
                 ))}
               </div>
 
-              {visibleArtists < artists.length && (
-                <button
-                  onClick={() => setVisibleArtists((prev) => prev + 3)}
-                  type="button" className="text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-base text-sm px-12 py-3 text-center leading-5 rounded-full mt-7"
-                >
-                  See More
-                </button>
-              )}
             </>
           )}
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {visibleArtists < artists.length && (
+              <button
+                onClick={() => setVisibleArtists((prev) => prev + 3)}
+                type="button"
+                className="public-accent-button font-medium rounded-full text-sm px-4 sm:px-12 py-3 text-center leading-5"
+              >
+                See More
+              </button>
+            )}
+            <a
+              href={ARTIST_SUBMISSION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Artist Submissions (opens in a new tab)"
+              className="public-accent-button font-medium rounded-full text-sm px-4 sm:px-12 py-3 text-center leading-5"
+            >
+              Artist Submissions
+            </a>
+          </div>
         </div>
       </motion.section>
       <ContactSection />
@@ -153,7 +167,7 @@ export function HomeSections({
         transition={{ duration: 0.7, ease: "easeOut" }}
       >
         <div className="container-shell">
-          <h2 className="section-heading uppercase bg-gradient-to-r from-amber-300 via-pink-400 to-teal-300 bg-clip-text text-transparent">
+          <h2 className="section-heading uppercase">
             Gallery
           </h2>
 
@@ -171,7 +185,7 @@ export function HomeSections({
           {visibleGallery < gallery.length && (
             <button
               onClick={() => setVisibleGallery((prev) => prev + 3)}
-              type="button" className="text-white bg-gradient-to-br from-purple-600 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-base text-sm px-12 py-3 text-center leading-5 rounded-full mt-7"
+              type="button" className="public-accent-button font-medium rounded-base text-sm px-12 py-3 text-center leading-5 rounded-full mt-7"
             >
               See More
             </button>
@@ -200,7 +214,7 @@ export function HomeSections({
             </div>
 
             <div className="p-8">
-              <h2 className="text-4xl font-black bg-gradient-to-r from-red-400 via-teal-400 to-pink-500 bg-clip-text text-transparent">
+              <h2 className="text-4xl font-black text-butter/70">
                 {selectedArtist.name}
               </h2>
 

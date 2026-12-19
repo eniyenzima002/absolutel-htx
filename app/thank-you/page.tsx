@@ -11,7 +11,7 @@ export default function ThankYouPage() {
 
         <Link
           href="/"
-          className="pill-btn mt-8 inline-block bg-cocoa text-butter hover:bg-plum"
+          className="pill-btn mt-8 inline-block public-accent-button"
         >
           Back Home
         </Link>

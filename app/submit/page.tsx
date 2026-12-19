@@ -178,7 +178,7 @@ export default function SubmitPage() {
 //       </label>
 
 //       <div className="sm:col-span-2">
-//         <button type="button" className="pill-btn bg-rose text-white hover:bg-cocoa">
+//         <button type="button" className="pill-btn public-accent-button">
 //           Submit
 //         </button>
 //       </div>
@@ -373,7 +373,7 @@ export default function SubmitPage() {
       </label>
 
       <div className="sm:col-span-2">
-        <button type="button" className="pill-btn bg-rose text-white hover:bg-cocoa">
+        <button type="button" className="pill-btn public-accent-button">
           Submit
         </button>
       </div>

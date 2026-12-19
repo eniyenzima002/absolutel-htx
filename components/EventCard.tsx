@@ -58,7 +58,7 @@ export function EventCard({ event }: { event: Event }) {
       </motion.div>
 
       <motion.h3
-        className="mt-2 text-xl font-black bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent px-3"
+        className="mt-2 text-xl font-black text-butter/70 px-3"
         initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
@@ -106,7 +106,7 @@ export function EventCard({ event }: { event: Event }) {
           href={event.ticketUrl}
           target="_blank"
           rel="noreferrer"
-          className="pill-btn mt-1 w-fit bg-rose/50 text-white hover:bg-cocoa/50">
+          className="pill-btn mt-1 w-fit public-accent-button">
           {event.cta}
         </a>
       </motion.div>

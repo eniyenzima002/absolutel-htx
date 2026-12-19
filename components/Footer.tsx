@@ -2,12 +2,18 @@
 
 import React from "react";
 import Link from "next/link";
-import { site } from "@/lib/data";
+import { usePathname } from "next/navigation";
+import { ARTIST_SUBMISSION_URL, site } from "@/lib/data";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
 export function Footer() {
   const date = new Date().getFullYear();
+  const pathname = usePathname();
+  const isAdminPage = pathname === "/login" || pathname.startsWith("/dashboard");
+  const accentText = isAdminPage
+    ? "bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent"
+    : "text-butter/70";
 
   return (
     <motion.footer
@@ -35,18 +41,43 @@ export function Footer() {
           </motion.div>
 
           <motion.div
-            className="flex flex-wrap items-center justify-center gap-4 text-lg font-semibold uppercase bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent"
+            className={`flex flex-wrap items-center justify-center gap-4 text-lg font-semibold uppercase ${isAdminPage ? "" : "min-w-0 text-center"} ${accentText}`}
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
           >
-            <Link href="/">Home</Link>
-            <Link href="/upcoming-shows">Shows</Link>
-            <Link href="/artists">Artists</Link>
-            {/* <Link href="/submit">Submission</Link> */}
-            <Link href="/contact">Contact</Link>
-            <Link target="_blank" href="/login">Admin</Link>
+            {isAdminPage ? (
+              <>
+                <Link href="/">Home</Link>
+                <Link href="/upcoming-shows">Shows</Link>
+                <Link href="/artists">Artists</Link>
+                <Link href="/contact">Contact</Link>
+                <Link target="_blank" href="/login">Admin</Link>
+              </>
+            ) : (
+              <nav
+                aria-label="Footer navigation"
+                className="flex max-w-[40rem] flex-wrap items-center justify-center gap-x-4 gap-y-3 [&_a]:rounded-sm [&_a:hover]:text-butter [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-butter"
+              >
+                <Link href="/#home">Home</Link>
+                <Link href="/#next-show">Next Show</Link>
+                <Link href="/#email-list">Join Our Email List</Link>
+                <Link href="/#events">Upcoming Shows</Link>
+                <Link href="/#artists">Artists</Link>
+                <span aria-disabled="true" title="About is currently unavailable">About</span>
+                <a
+                  href={ARTIST_SUBMISSION_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Submit (opens in a new tab)"
+                >
+                  Submit
+                </a>
+                <Link href="/#contact">Contact</Link>
+                <Link href="/login" target="_blank" rel="noopener noreferrer">Admin</Link>
+              </nav>
+            )}
           </motion.div>
         </div>
 
@@ -65,7 +96,7 @@ export function Footer() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, ease: "easeOut", delay: 0.25 }}
         >
-          <p className="text-sm uppercase bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent">
+          <p className={`text-sm uppercase ${accentText}`}>
             {site.tagline} {date} - Site by Catherine - {site.name}. All rights reserved.
           </p>
         </motion.div>

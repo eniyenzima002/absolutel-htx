@@ -5,11 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Home, Menu, X } from "lucide-react";
 import { FaInstagram, FaSpotify, FaYoutube } from "react-icons/fa";
+import { ARTIST_SUBMISSION_URL } from "@/lib/data";
 
 const links = [
   ["Home", "home"],
   ["Upcoming Shows", "events"],
   ["Artists", "artists"],
+  ["Submit", ARTIST_SUBMISSION_URL],
   ["Contact", "contact"],
 ];
 
@@ -20,6 +22,8 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const isAdminPage = pathname.startsWith("/dashboard");
+  const isLoginPage = pathname === "/login";
+  const menuLinks = isLoginPage ? links.filter(([, target]) => target !== ARTIST_SUBMISSION_URL) : links;
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 0);
@@ -133,22 +137,46 @@ export function Navbar() {
             <X size={45} className="text-red-600" />
           </button>
 
-          {links.map(([label, target], index) => (
-            <motion.button
-              key={target}
-              onClick={() => goToSection(target)}
-              className="w-fit text-left text-2xl bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent font-normal transition"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
+          {menuLinks.map(([label, target], index) => {
+            const animation = {
+              initial: { opacity: 0, y: 18 },
+              animate: { opacity: 1, y: 0 },
+              transition: {
                 duration: 0.45,
-                ease: "easeOut",
+                ease: "easeOut" as const,
                 delay: 0.08 * index,
-              }}
-            >
-              {label}
-            </motion.button>
-          ))}
+              },
+            };
+            const className = `w-fit text-left text-2xl font-normal transition ${
+              isLoginPage
+                ? "bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent"
+                : "text-butter/70"
+            }`;
+
+            return target === ARTIST_SUBMISSION_URL ? (
+              <motion.a
+                key={target}
+                href={target}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Submit (opens in a new tab)"
+                onClick={() => setOpen(false)}
+                className={className}
+                {...animation}
+              >
+                {label}
+              </motion.a>
+            ) : (
+              <motion.button
+                key={target}
+                onClick={() => goToSection(target)}
+                className={className}
+                {...animation}
+              >
+                {label}
+              </motion.button>
+            );
+          })}
         </div>
       )}
     </>

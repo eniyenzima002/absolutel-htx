@@ -88,12 +88,13 @@ function Countdown({ nextEvent, events = [] }: { nextEvent?: Event; events?: Eve
 
   if (!upcoming) return (
     <motion.p
+      id="next-show"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className="mx-auto max-w-3xl rounded-3xl bg-black/50 px-4 py-4 text-sm sm:text-xl font-bold tracking-[0.15em] uppercase"
+      className="scroll-mt-24 mx-auto max-w-3xl rounded-3xl bg-black/50 px-4 py-4 text-sm sm:text-xl font-bold tracking-[0.15em] uppercase"
     >
-      <span className="bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent">
+      <span className="text-butter/70">
         THERE ARE CURRENTLY NO UPCOMING SHOWS. JOIN OUR MAILING LIST TO STAY UPDATED
       </span>
     </motion.p>
@@ -102,7 +103,7 @@ function Countdown({ nextEvent, events = [] }: { nextEvent?: Event; events?: Eve
   const Box = ({ value, label }: { value: string; label: string }) => (
     <div className="flex flex-col items-center">
       <div className="min-w-[48px] rounded-2xl border border-white/10 bg-black/70 px-2 py-2 shadow-2xl backdrop-blur-md sm:min-w-[82px] sm:px-5 sm:py-4">
-        <span className="text-xl sm:text-4xl font-bold uppercase bg-gradient-to-r from-lime-700 via-purple-400 to-amber-700 bg-clip-text text-transparent">
+        <span className="text-xl sm:text-4xl font-bold uppercase text-butter/70">
           {value}
         </span>
       </div>
@@ -113,8 +114,8 @@ function Countdown({ nextEvent, events = [] }: { nextEvent?: Event; events?: Eve
   );
 
   return (
-    <div className="flex flex-col items-center justify-center bg-black/50 px-1 py-3 rounded-3xl">
-      <p className="text-sm sm:text-2xl font-bold tracking-[0.15em] uppercase bg-gradient-to-r from-lime-300 via-purple-400 to-amber-300 bg-clip-text text-transparent mb-4 ">
+    <div id="next-show" className="scroll-mt-24 flex flex-col items-center justify-center bg-black/50 px-1 py-3 rounded-3xl">
+      <p className="text-sm sm:text-2xl font-bold tracking-[0.15em] uppercase text-butter/70 mb-4 ">
         Next Show is happening in
       </p>
 
@@ -179,8 +180,9 @@ export function Hero({ nextEvent, events }: { nextEvent?: Event; events?: Event[
           <Countdown nextEvent={nextEvent} events={events} />
 
           <form
+            id="email-list"
             onSubmit={handleEmailSubmit}
-            className="mx-auto flex w-full max-w-md gap-3"
+            className="scroll-mt-24 mx-auto flex w-full max-w-md gap-3"
           >
             <input
               name="email"
@@ -191,7 +193,7 @@ export function Hero({ nextEvent, events }: { nextEvent?: Event; events?: Event[
             />
             <button
               type="submit"
-              className="text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus:ring-4 focus:outline-none focus:ring-purple-200 dark:focus:ring-purple-800 font-medium rounded-base text-sm px-4 py-2.5 text-center leading-5 rounded-full"
+              className="public-accent-button font-medium rounded-base text-sm px-4 py-2.5 text-center leading-5 rounded-full"
             >
               Join
             </button>

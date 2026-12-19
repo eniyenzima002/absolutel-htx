@@ -1,3 +1,5 @@
+export const ARTIST_SUBMISSION_URL = "https://forms.gle/KDh7qYCBo3yB5c7e8";
+
 export const site = {
   name: "Absolutely HTX",
   tagline: "\u00a9 Designed and developed by N.S. Emmanuel.",
